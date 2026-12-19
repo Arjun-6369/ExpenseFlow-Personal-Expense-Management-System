@@ -1,0 +1,209 @@
+
+.savings-container {
+    min-height: 100vh;
+    padding: 30px;
+    background-color: #FFFBEB;
+    color: #18181B;
+    font-family: "Segoe UI", Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.savings-container > h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 30px;
+}
+
+/* Summary cards */
+.savings-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.savings-card {
+    background-color: white;
+    padding: 22px;
+    border-radius: 10px;
+    border-left: 5px solid #CA8A04;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+}
+
+.savings-card h3 {
+    color: #713F12;
+    font-size: 16px;
+    margin: 0 0 15px;
+}
+
+.savings-card p {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Target and form sections */
+.savings-target,
+.savings-form,
+.savings-progress,
+.savings-list {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+}
+
+.savings-container h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 18px;
+    color: #18181B;
+}
+
+.savings-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D6D3D1;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+}
+
+.savings-container input:focus {
+    outline: none;
+    border-color: #CA8A04;
+    box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.12);
+}
+
+/* Buttons */
+.savings-container button {
+    background-color: #CA8A04;
+    color: #18181B;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.savings-container button:hover {
+    background-color: #A16207;
+    color: #FFFBEB;
+}
+
+.savings-container button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Progress */
+.savings-progress > p {
+    color: #713F12;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.savings-progress .progress-bar {
+    width: 100%;
+    height: 14px;
+    background-color: #E7E5E4;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.savings-progress .progress-fill {
+    height: 100%;
+    background-color: #CA8A04;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* Savings records */
+.saving-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.saving-item > div {
+    min-width: 0;
+}
+
+.saving-item h3 {
+    color: #713F12;
+    font-size: 17px;
+    margin: 0 0 10px;
+}
+
+.saving-item p {
+    font-size: 14px;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.saving-item small {
+    color: #57534E;
+    font-size: 13px;
+}
+
+/* Error message */
+.savings-container .error-message {
+    color: #B91C1C;
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 18px;
+}
+
+/* Responsive */
+@media (max-width: 750px) {
+    .savings-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .saving-item {
+        grid-template-columns: 1fr auto auto;
+    }
+}
+
+@media (max-width: 550px) {
+    .savings-container {
+        padding: 18px;
+    }
+
+    .savings-container > h1 {
+        font-size: 23px;
+    }
+
+    .savings-target,
+    .savings-form,
+    .savings-progress,
+    .savings-list {
+        padding: 18px;
+    }
+
+    .saving-item {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .saving-item > div {
+        grid-column: 1 / -1;
+    }
+
+    .saving-item button {
+        width: 100%;
+    }
+}

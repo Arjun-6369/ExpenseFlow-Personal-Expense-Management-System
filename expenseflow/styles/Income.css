@@ -1,0 +1,107 @@
+
+.income-container {
+    min-height: 100vh;
+    padding: 30px;
+    background-color: #FFFBEB;
+    color: #18181B;
+}
+
+.income-management,
+.total-income,
+.income-list {
+    background-color: #FFFFFF;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+}
+
+.income-management h2,
+.income-list h2 {
+    color: #18181B;
+    margin-bottom: 10px;
+}
+
+.income-management > p {
+    color: #713F12;
+    margin-bottom: 25px;
+}
+
+.income-management form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.income-management input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D4D4D8;
+    border-radius: 6px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.income-management input:focus {
+    outline: none;
+    border-color: #CA8A04;
+}
+
+.income-management button {
+    width: fit-content;
+    padding: 12px 25px;
+    background-color: #CA8A04;
+    color: #18181B;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.income-management button:hover {
+    background-color: #A16207;
+    color: #FFFFFF;
+}
+
+.total-income {
+    border-left: 5px solid #CA8A04;
+}
+
+.total-income h2 {
+    color: #713F12;
+    font-size: 17px;
+}
+
+.total-income h3 {
+    font-size: 28px;
+    color: #18181B;
+    margin: 10px 0 0;
+}
+
+.income-item {
+    padding: 18px;
+    margin-top: 15px;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    background-color: #FFFBEB;
+}
+
+.income-item h3 {
+    color: #713F12;
+    margin: 0 0 10px;
+}
+
+.income-item p {
+    color: #52525B;
+    margin: 6px 0;
+}
+
+@media (max-width: 600px) {
+    .income-container {
+        padding: 15px;
+    }
+
+    .income-management form {
+        grid-template-columns: 1fr;
+    }
+}

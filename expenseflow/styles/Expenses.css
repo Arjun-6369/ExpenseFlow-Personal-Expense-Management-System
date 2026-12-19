@@ -1,0 +1,267 @@
+
+.expense-container {
+    flex: 1;
+    min-height: 100vh;
+    padding: 30px;
+    background-color: #FFFBEB;
+    color: #18181B;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+.expense-container > h2 {
+    font-size: 28px;
+    margin-bottom: 25px;
+    color: #18181B;
+}
+
+/* Summary Cards */
+.expense-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.expense-summary > div {
+    background-color: white;
+    padding: 22px;
+    border-radius: 10px;
+    border-left: 5px solid #CA8A04;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+}
+
+.expense-summary h3 {
+    color: #713F12;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.expense-summary p {
+    color: #18181B;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Category Budget Status */
+.expense-category-summary {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+}
+
+.expense-category-summary > h2 {
+    color: #18181B;
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.expense-category-item {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.expense-category-item h3 {
+    color: #713F12;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.expense-category-item p {
+    color: #18181B;
+    margin: 8px 0;
+    font-size: 15px;
+}
+
+/* Expense Form */
+.expense-container form {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.expense-container input,
+.expense-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D6D3D1;
+    border-radius: 6px;
+    font-size: 15px;
+    box-sizing: border-box;
+    background-color: #FFFBEB;
+    color: #18181B;
+}
+
+.expense-container input:focus,
+.expense-container select:focus {
+    outline: none;
+    border-color: #CA8A04;
+    box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.15);
+}
+
+.expense-container form button {
+    grid-column: 1 / -1;
+    padding: 12px;
+    background-color: #CA8A04;
+    color: #18181B;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.expense-container form button:hover {
+    background-color: #A16207;
+    color: #FFFBEB;
+}
+
+/* Expense List */
+.your-expenses {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
+}
+
+.your-expenses > h2 {
+    color: #18181B;
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.your-expenses > p {
+    color: #713F12;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Individual Expense */
+.expense-item {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.expense-item h3 {
+    color: #713F12;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.expense-item p {
+    color: #18181B;
+    font-size: 14px;
+    margin: 8px 0;
+}
+
+/* Edit and Delete Buttons */
+.expense-item button {
+    padding: 8px 16px;
+    margin-top: 12px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.expense-item button:first-of-type {
+    background-color: #CA8A04;
+    color: #18181B;
+}
+
+.expense-item button:first-of-type:hover {
+    background-color: #A16207;
+    color: #FFFBEB;
+}
+
+.expense-item button:last-of-type {
+    background-color: #713F12;
+    color: #FFFBEB;
+}
+
+.expense-item button:last-of-type:hover {
+    background-color: #451A03;
+}
+
+
+.expense-category-group {
+    border-bottom: 1px solid #E4E4E7;
+}
+
+.expense-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px;
+    cursor: pointer;
+    background-color: white;
+}
+
+.expense-group-header h3 {
+    color: #713F12;
+    margin: 0 0 5px;
+}
+
+.expense-group-header p {
+    color: #71717A;
+    font-size: 13px;
+    margin: 0;
+}
+
+.expense-group-header strong {
+    color: #18181B;
+}
+
+.expense-group-details {
+    padding: 10px 15px;
+    background-color: #FFFBEB;
+}
+
+.expense-group-details .expense-item {
+    margin-bottom: 12px;
+}
+
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .expense-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .expense-container {
+        padding: 18px;
+    }
+
+    .expense-container form {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-container > h2 {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 600px) {
+    .expense-summary {
+        grid-template-columns: 1fr;
+    }
+}

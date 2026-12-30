@@ -1,4 +1,4 @@
-
+﻿
 package com.expenseflow.expenseflow.service;
 
 import java.math.BigDecimal;
@@ -112,22 +112,6 @@ public class MonthlyBudgetService {
         }
     }
 
-    @Transactional
-    public MonthlyBudget createMonthlyBudget(
-            MonthlyBudget budget, User currentUser) {
-
-        applyPlanTemplate(budget);
-
-        validatePercentages(
-            budget.getNeedsPercentage(),
-            budget.getWantsPercentage(),
-            budget.getSavingsPercentage()
-        );
-
-        budget.setUser(currentUser);
-
-        return monthlyBudgetRepository.save(budget);
-    }
 
     @Transactional(readOnly = true)
     public List<MonthlyBudget> getAllMonthlyBudgets(User currentUser) {
@@ -148,38 +132,85 @@ public class MonthlyBudgetService {
             ));
     }
 
-    @Transactional
-    public MonthlyBudget updateMonthlyBudget(
-            Long id,
-            MonthlyBudget updatedBudget,
-            User currentUser) {
+@Transactional
+public MonthlyBudget createMonthlyBudget(
+        MonthlyBudget budget, User currentUser) {
 
-        MonthlyBudget existingBudget =
-            getMonthlyBudgetById(id, currentUser);
+    applyPlanTemplate(budget);
 
-        applyPlanTemplate(updatedBudget);
+    validatePercentages(
+        budget.getNeedsPercentage(),
+        budget.getWantsPercentage(),
+        budget.getSavingsPercentage()
+    );
 
-        validatePercentages(
-            updatedBudget.getNeedsPercentage(),
-            updatedBudget.getWantsPercentage(),
-            updatedBudget.getSavingsPercentage()
+    boolean alreadyExists =
+        monthlyBudgetRepository.existsByUser_IdAndMonthAndYear(
+            currentUser.getId(),
+            budget.getMonth(),
+            budget.getYear()
         );
 
-        existingBudget.setMonth(updatedBudget.getMonth());
-        existingBudget.setYear(updatedBudget.getYear());
-        existingBudget.setPlanType(updatedBudget.getPlanType());
-        existingBudget.setNeedsPercentage(
-            updatedBudget.getNeedsPercentage()
+    if (alreadyExists) {
+        throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "A budget already exists for this month and year."
         );
-        existingBudget.setWantsPercentage(
-            updatedBudget.getWantsPercentage()
-        );
-        existingBudget.setSavingsPercentage(
-            updatedBudget.getSavingsPercentage()
-        );
-
-        return monthlyBudgetRepository.save(existingBudget);
     }
+
+    budget.setUser(currentUser);
+
+    return monthlyBudgetRepository.save(budget);
+}
+
+@Transactional
+public MonthlyBudget updateMonthlyBudget(
+        Long id,
+        MonthlyBudget updatedBudget,
+        User currentUser) {
+
+    MonthlyBudget existingBudget =
+        getMonthlyBudgetById(id, currentUser);
+
+    applyPlanTemplate(updatedBudget);
+
+    validatePercentages(
+        updatedBudget.getNeedsPercentage(),
+        updatedBudget.getWantsPercentage(),
+        updatedBudget.getSavingsPercentage()
+    );
+
+    boolean alreadyExists =
+        monthlyBudgetRepository
+            .existsByUser_IdAndMonthAndYearAndIdNot(
+                currentUser.getId(),
+                updatedBudget.getMonth(),
+                updatedBudget.getYear(),
+                id
+            );
+
+    if (alreadyExists) {
+        throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Another budget already exists for this month and year."
+        );
+    }
+
+    existingBudget.setMonth(updatedBudget.getMonth());
+    existingBudget.setYear(updatedBudget.getYear());
+    existingBudget.setPlanType(updatedBudget.getPlanType());
+    existingBudget.setNeedsPercentage(
+        updatedBudget.getNeedsPercentage()
+    );
+    existingBudget.setWantsPercentage(
+        updatedBudget.getWantsPercentage()
+    );
+    existingBudget.setSavingsPercentage(
+        updatedBudget.getSavingsPercentage()
+    );
+
+    return monthlyBudgetRepository.save(existingBudget);
+}
 
     @Transactional(readOnly = true)
     public MonthlyBudgetSummaryDTO getBudgetSummary(
@@ -246,10 +277,24 @@ public class MonthlyBudgetService {
         return summary;
     }
 
+
     @Transactional
     public void deleteMonthlyBudget(Long id, User currentUser) {
 
         MonthlyBudget budget = getMonthlyBudgetById(id, currentUser);
+
+        boolean hasAllocations = !allocationRepository
+            .findByMonthlyBudget_IdAndMonthlyBudget_User_Id(
+                id,
+                currentUser.getId()
+            ).isEmpty();
+
+        if (hasAllocations) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "This budget cannot be deleted because it contains allocations. Delete or move its allocations first."
+            );
+        }
 
         monthlyBudgetRepository.delete(budget);
     }

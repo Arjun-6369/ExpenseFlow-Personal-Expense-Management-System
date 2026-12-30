@@ -358,3 +358,99 @@
         width: 15px;
     }
 }
+
+
+/* Savings report */
+
+.savings-report-section {
+    border-left: 5px solid #CA8A04;
+}
+
+.savings-report-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.savings-report-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #FFFBEB;
+    border: 1px solid #F0DFAE;
+}
+
+.savings-report-card span {
+    color: #713F12;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.savings-report-card strong {
+    color: #18181B;
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.savings-report-card small {
+    color: #78716C;
+}
+
+.savings-progress-report {
+    margin-top: 28px;
+}
+
+.savings-progress-heading,
+.savings-progress-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.savings-progress-heading {
+    margin-bottom: 12px;
+}
+
+.savings-progress-track {
+    width: 100%;
+    height: 15px;
+    background: #F3E8C7;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.savings-progress-fill {
+    height: 100%;
+    background: #CA8A04;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.savings-progress-footer {
+    margin-top: 10px;
+    color: #78716C;
+    font-size: 13px;
+}
+
+.legend-savings {
+    background: #CA8A04;
+}
+
+.trend-savings-bar {
+    background: #CA8A04;
+}
+
+@media (max-width: 700px) {
+    .savings-report-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .savings-progress-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

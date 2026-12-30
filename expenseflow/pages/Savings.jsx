@@ -1,10 +1,8 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import "../styles/Savings.css";
 
-function Savings({ target, setTarget, savings, setSavings }) {
-
+function Savings({ savings, setSavings }) {
     const [amount, setAmount] = useState("");
     const [date, setDate] = useState(
         () => new Date().toISOString().slice(0, 10)
@@ -12,48 +10,127 @@ function Savings({ target, setTarget, savings, setSavings }) {
     const [description, setDescription] = useState("");
     const [editId, setEditId] = useState(null);
 
+    const [savingsTarget, setSavingsTarget] = useState(0);
+    const [budgetExists, setBudgetExists] = useState(false);
+
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    // Load savings records from backend
+    const currentMonth = new Date().getMonth() + 1;
+    const currentYear = new Date().getFullYear();
+
     useEffect(() => {
-        async function fetchSavings() {
+        let active = true;
+
+        async function loadSavingsData() {
             try {
                 setLoading(true);
                 setError("");
 
-                const response = await api.get("/savings");
-                setSavings(response.data);
+                const [savingsResponse, budgetsResponse] =
+                    await Promise.all([
+                        api.get("/savings"),
+                        api.get("/monthly-budgets")
+                    ]);
 
-            } catch (error) {
-                console.error("Failed to load savings:", error);
+                if (!active) return;
 
-                setError(
-                    error.response?.data?.detail ||
-                    error.response?.data?.message ||
-                    "Unable to load savings records. Check your backend connection."
+                const savingsRecords = Array.isArray(savingsResponse.data)
+                    ? savingsResponse.data
+                    : [];
+
+                const budgets = Array.isArray(budgetsResponse.data)
+                    ? budgetsResponse.data
+                    : [];
+
+                setSavings(savingsRecords);
+
+                const currentBudget = budgets.find((budget) =>
+                    Number(budget.month) === currentMonth &&
+                    Number(budget.year) === currentYear
                 );
+
+                if (currentBudget) {
+                    const summaryResponse = await api.get(
+                        `/monthly-budgets/${currentBudget.id}/summary`
+                    );
+
+                    if (active) {
+                        setSavingsTarget(
+                            Number(summaryResponse.data?.savingsTarget || 0)
+                        );
+                        setBudgetExists(true);
+                    }
+                } else if (active) {
+                    setSavingsTarget(0);
+                    setBudgetExists(false);
+                }
+
+            } catch (requestError) {
+                console.error(
+                    "Failed to load savings data:",
+                    requestError
+                );
+
+                if (active) {
+                    setError(
+                        requestError.response?.data?.detail ||
+                        requestError.response?.data?.message ||
+                        "Unable to load savings information. Check your backend connection."
+                    );
+                }
+
             } finally {
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             }
         }
 
-        fetchSavings();
-    }, [setSavings]);
+        loadSavingsData();
 
-    // Calculate total savings
-    const totalSaved = savings.reduce(
+        return () => {
+            active = false;
+        };
+    }, [currentMonth, currentYear, setSavings]);
+
+    const currentMonthSavings = useMemo(() => {
+        return savings.filter((saving) => {
+            if (!saving.date) return false;
+
+            const savingDate = new Date(`${saving.date}T00:00:00`);
+
+            return (
+                savingDate.getMonth() + 1 === currentMonth &&
+                savingDate.getFullYear() === currentYear
+            );
+        });
+    }, [savings, currentMonth, currentYear]);
+
+    const totalSaved = currentMonthSavings.reduce(
         (total, item) => total + Number(item.amount || 0),
         0
     );
 
-    // Calculate savings progress
-    const progress = Number(target) > 0
-        ? (totalSaved / Number(target)) * 100
+    const progress = savingsTarget > 0
+        ? (totalSaved / savingsTarget) * 100
         : 0;
 
-    // Reset form
+    const remainingTarget = Math.max(
+        0,
+        savingsTarget - totalSaved
+    );
+
+    const monthLabel = new Date(
+        currentYear,
+        currentMonth - 1,
+        1
+    ).toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric"
+    });
+
     function resetForm() {
         setAmount("");
         setDate(new Date().toISOString().slice(0, 10));
@@ -61,19 +138,18 @@ function Savings({ target, setTarget, savings, setSavings }) {
         setEditId(null);
     }
 
-    // Add or update savings record
-    async function handleSubmit(e) {
-        e.preventDefault();
+    async function handleSubmit(event) {
+        event.preventDefault();
 
         const newAmount = Number(amount);
 
         if (!Number.isFinite(newAmount) || newAmount <= 0) {
-            alert("Enter a valid savings amount");
+            setError("Enter a valid savings amount greater than zero.");
             return;
         }
 
         if (!date) {
-            alert("Please select a savings date");
+            setError("Please select a savings date.");
             return;
         }
 
@@ -88,47 +164,45 @@ function Savings({ target, setTarget, savings, setSavings }) {
             setError("");
 
             if (editId !== null) {
-
                 const response = await api.put(
                     `/savings/${editId}`,
                     savingData
                 );
 
-                setSavings((previousSavings) =>
-                    previousSavings.map((saving) =>
-                        saving.id === editId ? response.data : saving
+                setSavings((previous) =>
+                    previous.map((item) =>
+                        item.id === editId ? response.data : item
                     )
                 );
 
             } else {
-
                 const response = await api.post(
                     "/savings",
                     savingData
                 );
 
-                setSavings((previousSavings) => [
-                    ...previousSavings,
+                setSavings((previous) => [
+                    ...previous,
                     response.data
                 ]);
             }
 
             resetForm();
 
-        } catch (error) {
-            console.error("Failed to save savings:", error);
+        } catch (requestError) {
+            console.error("Failed to save savings:", requestError);
 
             setError(
-                error.response?.data?.detail ||
-                error.response?.data?.message ||
+                requestError.response?.data?.detail ||
+                requestError.response?.data?.message ||
                 "Unable to save savings. Please try again."
             );
+
         } finally {
             setSubmitting(false);
         }
     }
 
-    // Edit savings record
     function handleEdit(saving) {
         setEditId(saving.id);
         setAmount(String(saving.amount));
@@ -141,51 +215,45 @@ function Savings({ target, setTarget, savings, setSavings }) {
         });
     }
 
-    // Delete savings record
     async function handleDelete(id) {
-        const confirmed = window.confirm(
+        if (!window.confirm(
             "Are you sure you want to delete this savings record?"
-        );
-
-        if (!confirmed) return;
+        )) {
+            return;
+        }
 
         try {
             setError("");
 
             await api.delete(`/savings/${id}`);
 
-            setSavings((previousSavings) =>
-                previousSavings.filter(
-                    (saving) => saving.id !== id
-                )
+            setSavings((previous) =>
+                previous.filter((item) => item.id !== id)
             );
 
             if (editId === id) {
                 resetForm();
             }
 
-        } catch (error) {
-            console.error("Failed to delete savings:", error);
+        } catch (requestError) {
+            console.error("Failed to delete savings:", requestError);
 
             setError(
-                error.response?.data?.detail ||
-                error.response?.data?.message ||
+                requestError.response?.data?.detail ||
+                requestError.response?.data?.message ||
                 "Unable to delete savings. Please try again."
             );
         }
     }
 
-    // Format date safely
     function formatDate(value) {
         if (!value) return "Date not available";
 
         const parsedDate = new Date(`${value}T00:00:00`);
 
-        if (Number.isNaN(parsedDate.getTime())) {
-            return value;
-        }
-
-        return parsedDate.toLocaleDateString("en-IN");
+        return Number.isNaN(parsedDate.getTime())
+            ? value
+            : parsedDate.toLocaleDateString("en-IN");
     }
 
     if (loading) {
@@ -201,22 +269,23 @@ function Savings({ target, setTarget, savings, setSavings }) {
 
             <h1>Savings Management</h1>
 
+            <p>{monthLabel} summary</p>
+
             {error && (
                 <p className="error-message">{error}</p>
             )}
 
-            {/* Savings Summary */}
             <div className="savings-summary">
 
                 <div className="savings-card">
-                    <h3>Savings Target</h3>
+                    <h3>Monthly Savings Target</h3>
                     <p>
-                        ₹{Number(target || 0).toLocaleString("en-IN")}
+                        ₹{savingsTarget.toLocaleString("en-IN")}
                     </p>
                 </div>
 
                 <div className="savings-card">
-                    <h3>Total Saved</h3>
+                    <h3>Saved This Month</h3>
                     <p>
                         ₹{totalSaved.toLocaleString("en-IN")}
                     </p>
@@ -225,36 +294,39 @@ function Savings({ target, setTarget, savings, setSavings }) {
                 <div className="savings-card">
                     <h3>Remaining Target</h3>
                     <p>
-                        ₹{Math.max(
-                            0,
-                            Number(target || 0) - totalSaved
-                        ).toLocaleString("en-IN")}
+                        ₹{remainingTarget.toLocaleString("en-IN")}
                     </p>
                 </div>
 
             </div>
 
-            {/* Savings Target */}
             <div className="savings-target">
 
-                <h2>Set Monthly Savings Target</h2>
+                <h2>Target from Your Monthly Budget</h2>
 
-                <input
-                    type="number"
-                    placeholder="Enter savings target"
-                    value={target}
-                    onChange={(e) => setTarget(e.target.value)}
-                    min="0"
-                    step="0.01"
-                />
+                {budgetExists ? (
+                    <p>
+                        This target is calculated automatically from
+                        your monthly income and the savings percentage
+                        in your {monthLabel} budget. To change it,
+                        update the savings percentage in Budget Planner.
+                    </p>
+                ) : (
+                    <p>
+                        No budget exists for {monthLabel}.
+                        Create this month's budget in Budget Planner
+                        to calculate your savings target.
+                    </p>
+                )}
 
             </div>
 
-            {/* Record Savings */}
             <div className="savings-form">
 
                 <h2>
-                    {editId !== null ? "Update Savings" : "Record Savings"}
+                    {editId !== null
+                        ? "Update Savings"
+                        : "Record Savings"}
                 </h2>
 
                 <form onSubmit={handleSubmit}>
@@ -263,7 +335,9 @@ function Savings({ target, setTarget, savings, setSavings }) {
                         type="number"
                         placeholder="Enter amount saved"
                         value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        onChange={(event) =>
+                            setAmount(event.target.value)
+                        }
                         min="0.01"
                         step="0.01"
                         required
@@ -272,7 +346,9 @@ function Savings({ target, setTarget, savings, setSavings }) {
                     <input
                         type="date"
                         value={date}
-                        onChange={(e) => setDate(e.target.value)}
+                        onChange={(event) =>
+                            setDate(event.target.value)
+                        }
                         required
                     />
 
@@ -280,7 +356,9 @@ function Savings({ target, setTarget, savings, setSavings }) {
                         type="text"
                         placeholder="Description (optional)"
                         value={description}
-                        onChange={(e) => setDescription(e.target.value)}
+                        onChange={(event) =>
+                            setDescription(event.target.value)
+                        }
                     />
 
                     <button type="submit" disabled={submitting}>
@@ -304,45 +382,39 @@ function Savings({ target, setTarget, savings, setSavings }) {
 
             </div>
 
-            {/* Savings Progress */}
             <div className="savings-progress">
 
-                <h2>Savings Progress</h2>
+                <h2>Monthly Savings Progress</h2>
 
                 <p>{progress.toFixed(1)}% Completed</p>
 
                 <div className="progress-bar">
-
                     <div
                         className="progress-fill"
                         style={{
                             width: `${Math.min(progress, 100)}%`
                         }}
-                    ></div>
-
+                    />
                 </div>
 
             </div>
 
-            {/* Savings Records */}
             <div className="savings-list">
 
                 <h2>Savings Records</h2>
 
                 {savings.length === 0 ? (
-
                     <p>No savings records yet.</p>
-
                 ) : (
-
                     [...savings]
                         .sort((a, b) =>
-                            (b.date || "").localeCompare(a.date || "")
+                            (b.date || "").localeCompare(b.date || "")
                         )
                         .map((saving) => (
-
-                            <div className="saving-item" key={saving.id}>
-
+                            <div
+                                className="saving-item"
+                                key={saving.id}
+                            >
                                 <div>
                                     <h3>
                                         ₹{Number(saving.amount || 0)
@@ -350,12 +422,14 @@ function Savings({ target, setTarget, savings, setSavings }) {
                                     </h3>
 
                                     <p>
-                                        {saving.description || "Savings record"}
+                                        {saving.description ||
+                                            "Savings record"}
                                     </p>
 
                                     <small>
                                         {formatDate(
-                                            saving.date || saving.settlementDate
+                                            saving.date ||
+                                            saving.settlementDate
                                         )}
                                     </small>
                                 </div>
@@ -373,7 +447,6 @@ function Savings({ target, setTarget, savings, setSavings }) {
                                 >
                                     Delete
                                 </button>
-
                             </div>
                         ))
                 )}

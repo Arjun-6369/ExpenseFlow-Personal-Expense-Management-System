@@ -16,10 +16,16 @@ function Reports() {
     const [allocations, setAllocations] = useState([]);
     const [budgets, setBudgets] = useState([]);
 
+    const [budgetSummary, setBudgetSummary] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [summaryLoading, setSummaryLoading] = useState(false);
     const [error, setError] = useState("");
 
+    const [selectedYear, selectedMonth] = month.split("-").map(Number);
+
     useEffect(() => {
+        let active = true;
+
         async function fetchReportData() {
             try {
                 setLoading(true);
@@ -39,6 +45,8 @@ function Reports() {
                     api.get("/monthly-budgets")
                 ]);
 
+                if (!active) return;
+
                 setIncomes(Array.isArray(incomeResponse.data) ? incomeResponse.data : []);
                 setExpenses(Array.isArray(expenseResponse.data) ? expenseResponse.data : []);
                 setSavings(Array.isArray(savingResponse.data) ? savingResponse.data : []);
@@ -48,19 +56,72 @@ function Reports() {
             } catch (err) {
                 console.error("Failed to load reports:", err);
 
-                setError(
-                    err.response?.data?.message ||
-                    "Unable to load report data. Check your backend connection."
-                );
+                if (active) {
+                    setError(
+                        err.response?.data?.message ||
+                        "Unable to load report data. Check your backend connection."
+                    );
+                }
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         }
 
         fetchReportData();
+
+        return () => {
+            active = false;
+        };
     }, []);
 
-    const [selectedYear, selectedMonth] = month.split("-").map(Number);
+    const selectedBudget = budgets.find(
+        (budget) =>
+            Number(budget.month) === selectedMonth &&
+            Number(budget.year) === selectedYear
+    );
+
+    // Fetch the backend-calculated savings target for the selected budget.
+    useEffect(() => {
+        let active = true;
+
+        async function fetchBudgetSummary() {
+            setBudgetSummary(null);
+
+            if (!selectedBudget?.id) {
+                setSummaryLoading(false);
+                return;
+            }
+
+            try {
+                setSummaryLoading(true);
+
+                const response = await api.get(
+                    `/monthly-budgets/${selectedBudget.id}/summary`
+                );
+
+                if (active) {
+                    setBudgetSummary(response.data);
+                }
+            } catch (err) {
+                console.error("Failed to load budget summary:", err);
+
+                if (active) {
+                    setError(
+                        err.response?.data?.message ||
+                        "Unable to load the savings target from the monthly budget."
+                    );
+                }
+            } finally {
+                if (active) setSummaryLoading(false);
+            }
+        }
+
+        fetchBudgetSummary();
+
+        return () => {
+            active = false;
+        };
+    }, [selectedBudget?.id]);
 
     function belongsToSelectedMonth(record) {
         if (!record.date) return false;
@@ -72,10 +133,9 @@ function Reports() {
             Number(date.slice(5, 7)) === selectedMonth
         );
     }
+
     const monthIncomes = incomes.filter(belongsToSelectedMonth);
-
     const monthExpenses = expenses.filter(belongsToSelectedMonth);
-
     const monthSavings = savings.filter(belongsToSelectedMonth);
 
     const totalIncome = monthIncomes.reduce(
@@ -95,11 +155,16 @@ function Reports() {
 
     const remainingBalance = totalIncome - totalExpenses - totalSavings;
 
-    const selectedBudget = budgets.find(
-        (budget) =>
-            Number(budget.month) === selectedMonth &&
-            Number(budget.year) === selectedYear
+    const savingsTarget = Number(budgetSummary?.savingsTarget || 0);
+
+    const savingsRemaining = Math.max(
+        0,
+        savingsTarget - totalSavings
     );
+
+    const savingsProgress = savingsTarget > 0
+        ? (totalSavings / savingsTarget) * 100
+        : 0;
 
     const budgetAllocations = selectedBudget
         ? allocations.filter(
@@ -166,25 +231,30 @@ function Reports() {
                 );
             };
 
-            const income = incomes
-                .filter(matchesMonth)
-                .reduce((total, item) => total + Number(item.amount || 0), 0);
-
-            const expense = expenses
-                .filter(matchesMonth)
-                .reduce((total, item) => total + Number(item.amount || 0), 0);
+            const sum = (records) =>
+                records
+                    .filter(matchesMonth)
+                    .reduce(
+                        (total, item) => total + Number(item.amount || 0),
+                        0
+                    );
 
             return {
                 label: date.toLocaleDateString("en-IN", { month: "short" }),
-                income,
-                expense
+                income: sum(incomes),
+                expense: sum(expenses),
+                savings: sum(savings)
             };
         });
-    }, [incomes, expenses, month]);
+    }, [incomes, expenses, savings, month]);
 
     const trendMaximum = Math.max(
         1,
-        ...monthlyTrend.flatMap((item) => [item.income, item.expense])
+        ...monthlyTrend.flatMap((item) => [
+            item.income,
+            item.expense,
+            item.savings
+        ])
     );
 
     function formatCurrency(value) {
@@ -203,6 +273,7 @@ function Reports() {
 
     return (
         <div className="reports-container">
+
             <div className="reports-header">
                 <div>
                     <h1>Reports & Analytics</h1>
@@ -231,6 +302,7 @@ function Reports() {
                     </h2>
 
                     <div className="report-summary-grid">
+
                         <div className="report-summary-card income-card">
                             <span>Total Income</span>
                             <strong>{formatCurrency(totalIncome)}</strong>
@@ -254,25 +326,124 @@ function Reports() {
                             <strong>{formatCurrency(remainingBalance)}</strong>
                             <small>Income − Expenses − Savings</small>
                         </div>
+
                     </div>
 
-                    <section className="report-section">
-                        <h2>Income vs Expenses</h2>
+                    {/* Savings Target Report */}
+                    <section className="report-section savings-report-section">
+
+                        <h2>Monthly Savings Report</h2>
+
                         <p className="report-description">
-                            Comparison of your income and expenses over the selected
-                            month and previous five months.
+                            Your savings target is calculated automatically
+                            using the savings percentage in your monthly budget.
+                        </p>
+
+                        {summaryLoading ? (
+                            <p className="report-empty">
+                                Loading savings target...
+                            </p>
+                        ) : !selectedBudget ? (
+                            <p className="report-empty">
+                                No monthly budget found for {monthLabel}.
+                                Create a budget to view your savings target.
+                            </p>
+                        ) : (
+                            <>
+                                <div className="savings-report-grid">
+
+                                    <div className="savings-report-card">
+                                        <span>Monthly Savings Target</span>
+                                        <strong>{formatCurrency(savingsTarget)}</strong>
+                                        <small>
+                                            {selectedBudget.savingsPercentage}% of planned income
+                                        </small>
+                                    </div>
+
+                                    <div className="savings-report-card">
+                                        <span>Amount Saved</span>
+                                        <strong>{formatCurrency(totalSavings)}</strong>
+                                        <small>
+                                            {monthSavings.length} savings records
+                                        </small>
+                                    </div>
+
+                                    <div className="savings-report-card">
+                                        <span>Remaining Target</span>
+                                        <strong>{formatCurrency(savingsRemaining)}</strong>
+                                        <small>
+                                            {savingsTarget > 0 && totalSavings >= savingsTarget
+                                                ? "Target achieved"
+                                                : "Amount needed to reach target"}
+                                        </small>
+                                    </div>
+
+                                </div>
+
+                                <div className="savings-progress-report">
+
+                                    <div className="savings-progress-heading">
+                                        <strong>Savings Goal Progress</strong>
+                                        <strong>
+                                            {savingsProgress.toFixed(1)}%
+                                        </strong>
+                                    </div>
+
+                                    <div className="savings-progress-track">
+                                        <div
+                                            className="savings-progress-fill"
+                                            style={{
+                                                width: `${Math.min(savingsProgress, 100)}%`
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div className="savings-progress-footer">
+                                        <span>
+                                            Saved: {formatCurrency(totalSavings)}
+                                        </span>
+                                        <span>
+                                            Target: {formatCurrency(savingsTarget)}
+                                        </span>
+                                    </div>
+
+                                    {savingsTarget <= 0 && (
+                                        <p className="report-empty">
+                                            Your budget currently has no savings target.
+                                        </p>
+                                    )}
+
+                                </div>
+                            </>
+                        )}
+                    </section>
+
+                    {/* Six-month Financial Trend */}
+                    <section className="report-section">
+
+                        <h2>Income vs Expenses vs Savings</h2>
+
+                        <p className="report-description">
+                            Comparison over the selected month and previous five months.
                         </p>
 
                         <div className="trend-chart">
+
                             <div className="trend-legend">
                                 <span><i className="legend-income" /> Income</span>
                                 <span><i className="legend-expense" /> Expenses</span>
+                                <span><i className="legend-savings" /> Savings</span>
                             </div>
 
                             <div className="trend-bars">
+
                                 {monthlyTrend.map((item, index) => (
-                                    <div className="trend-month" key={`${item.label}-${index}`}>
+                                    <div
+                                        className="trend-month"
+                                        key={`${item.label}-${index}`}
+                                    >
                                         <div className="trend-bar-pair">
+
                                             <div className="trend-bar-column">
                                                 <div
                                                     className="trend-bar income-bar"
@@ -292,23 +463,39 @@ function Reports() {
                                                     title={`Expenses: ${formatCurrency(item.expense)}`}
                                                 />
                                             </div>
+
+                                            <div className="trend-bar-column">
+                                                <div
+                                                    className="trend-bar trend-savings-bar"
+                                                    style={{
+                                                        height: `${(item.savings / trendMaximum) * 180}px`
+                                                    }}
+                                                    title={`Savings: ${formatCurrency(item.savings)}`}
+                                                />
+                                            </div>
+
                                         </div>
 
                                         <span>{item.label}</span>
                                     </div>
                                 ))}
+
                             </div>
                         </div>
                     </section>
 
                     <div className="reports-two-column">
+
                         <section className="report-section">
                             <h2>Expenses by Category</h2>
 
                             {categoryBreakdown.length === 0 ? (
-                                <p className="report-empty">No expenses recorded for this month.</p>
+                                <p className="report-empty">
+                                    No expenses recorded for this month.
+                                </p>
                             ) : (
                                 <div className="report-breakdown-list">
+
                                     {categoryBreakdown.map((item) => {
                                         const percentage = totalExpenses > 0
                                             ? (item.amount / totalExpenses) * 100
@@ -332,6 +519,7 @@ function Reports() {
                                             </div>
                                         );
                                     })}
+
                                 </div>
                             )}
                         </section>
@@ -340,9 +528,12 @@ function Reports() {
                             <h2>Income by Source</h2>
 
                             {incomeBreakdown.length === 0 ? (
-                                <p className="report-empty">No income recorded for this month.</p>
+                                <p className="report-empty">
+                                    No income recorded for this month.
+                                </p>
                             ) : (
                                 <div className="report-breakdown-list">
+
                                     {incomeBreakdown.map((item) => {
                                         const percentage = totalIncome > 0
                                             ? (item.amount / totalIncome) * 100
@@ -366,12 +557,16 @@ function Reports() {
                                             </div>
                                         );
                                     })}
+
                                 </div>
                             )}
                         </section>
+
                     </div>
 
+                    {/* Monthly Budget Overview */}
                     <section className="report-section">
+
                         <h2>Monthly Budget Overview</h2>
 
                         {!selectedBudget ? (
@@ -381,6 +576,7 @@ function Reports() {
                         ) : (
                             <>
                                 <div className="budget-report-summary">
+
                                     <div>
                                         <span>Budget Plan</span>
                                         <strong>
@@ -402,6 +598,7 @@ function Reports() {
                                             {selectedBudget.savingsPercentage}%
                                         </strong>
                                     </div>
+
                                 </div>
 
                                 {budgetAllocations.length === 0 ? (
@@ -410,6 +607,7 @@ function Reports() {
                                     </p>
                                 ) : (
                                     <div className="budget-report-list">
+
                                         {budgetAllocations.map((allocation) => {
                                             const spent = monthExpenses
                                                 .filter(
@@ -429,11 +627,15 @@ function Reports() {
                                                 : 0;
 
                                             return (
-                                                <div className="budget-report-item" key={allocation.id}>
+                                                <div
+                                                    className="budget-report-item"
+                                                    key={allocation.id}
+                                                >
                                                     <div className="breakdown-heading">
                                                         <strong>{allocation.category}</strong>
                                                         <span>
-                                                            {formatCurrency(spent)} / {formatCurrency(allocated)}
+                                                            {formatCurrency(spent)} /{" "}
+                                                            {formatCurrency(allocated)}
                                                         </span>
                                                     </div>
 
@@ -452,16 +654,20 @@ function Reports() {
 
                                                     <small>
                                                         {percentage.toFixed(1)}% used
-                                                        {percentage > 100 ? " — Over budget" : ""}
+                                                        {percentage > 100
+                                                            ? " — Over budget"
+                                                            : ""}
                                                     </small>
                                                 </div>
                                             );
                                         })}
+
                                     </div>
                                 )}
                             </>
                         )}
                     </section>
+
                 </>
             )}
         </div>

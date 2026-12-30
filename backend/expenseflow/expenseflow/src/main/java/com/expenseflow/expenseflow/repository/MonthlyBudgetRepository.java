@@ -17,4 +17,16 @@ public interface MonthlyBudgetRepository
         Long id, Long userId
     );
     boolean existsByIdAndUser_Id(Long id, Long userId);
+    boolean existsByUser_IdAndMonthAndYear(
+    Long userId,
+    Integer month,
+    Integer year
+);
+
+    boolean existsByUser_IdAndMonthAndYearAndIdNot(
+        Long userId,
+        Integer month,
+        Integer year,
+        Long id
+    );
 }

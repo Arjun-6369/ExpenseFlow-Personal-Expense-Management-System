@@ -21,7 +21,7 @@ function MainLayout({ user, onLogout }) {
     const [allocations, setAllocations] = useState([]);
     const [expenses, setExpenses] = useState([]);
     const [savings, setSavings] = useState([]);
-    const [savingsTarget, setSavingsTarget] = useState("");
+
 
     const [monthlyBudgets, setMonthlyBudgets] = useState([]);
     const [settlements, setSettlements] = useState([]);
@@ -103,8 +103,6 @@ function MainLayout({ user, onLogout }) {
                         path="/savings"
                         element={
                             <Savings
-                                target={savingsTarget}
-                                setTarget={setSavingsTarget}
                                 savings={savings}
                                 setSavings={setSavings}
                             />

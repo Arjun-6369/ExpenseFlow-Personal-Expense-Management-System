@@ -207,3 +207,53 @@
         width: 100%;
     }
 }
+/* Additional mobile refinements */
+.savings-container {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .savings-container {
+        padding: 16px;
+    }
+
+    .savings-container > h1 {
+        font-size: 23px;
+        margin-bottom: 20px;
+    }
+
+    .savings-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .savings-card,
+    .savings-target,
+    .savings-form,
+    .savings-progress,
+    .savings-list {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .savings-card p {
+        font-size: 21px;
+        overflow-wrap: anywhere;
+    }
+
+    .savings-container input,
+    .savings-container select,
+    .savings-container button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .savings-list {
+        overflow-x: auto;
+    }
+
+    .savings-list table {
+        min-width: 500px;
+    }
+}

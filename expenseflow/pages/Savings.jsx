@@ -408,7 +408,7 @@ function Savings({ savings, setSavings }) {
                 ) : (
                     [...savings]
                         .sort((a, b) =>
-                            (b.date || "").localeCompare(b.date || "")
+                            (b.date || "").localeCompare(a.date || "")
                         )
                         .map((saving) => (
                             <div

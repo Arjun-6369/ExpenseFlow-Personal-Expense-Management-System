@@ -460,3 +460,65 @@
         width: 100%;
     }
 }
+
+/* Additional mobile refinements */
+.budgets-container {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .budgets-container {
+        padding: 16px;
+    }
+
+    .budgets-container > h1 {
+        font-size: 23px;
+        line-height: 1.3;
+    }
+
+    .planner-section,
+    .created-budgets,
+    .category-budgets,
+    .settlement-section,
+    .settlement-history-section {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .planner-section h2,
+    .created-budgets h2,
+    .category-budgets > h2,
+    .settlement-section h2,
+    .settlement-history-section h2 {
+        font-size: 18px;
+    }
+
+    .planner-form-grid,
+    .percentage-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .planner-field input,
+    .planner-field select,
+    .settlement-form input,
+    .settlement-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .budgets-container button {
+        max-width: 100%;
+    }
+
+    .budgets-container table {
+        min-width: 540px;
+    }
+
+    .created-budgets,
+    .category-budgets,
+    .settlement-history-section {
+        overflow-x: auto;
+    }
+}

@@ -1,5 +1,5 @@
 
-/* Sidebar */
+/* Desktop sidebar */
 .Side {
     width: 240px;
     min-height: 100vh;
@@ -8,9 +8,17 @@
     color: #FFFBEB;
     padding: 25px 18px;
     box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
 }
 
-/* Sidebar heading */
+.Side nav {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 50px);
+}
+
 .Side h2 {
     color: #FDE68A;
     font-size: 22px;
@@ -18,7 +26,25 @@
     padding-left: 10px;
 }
 
-/* Navigation list */
+.sidebar-user {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    background: rgba(255, 251, 235, 0.07);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-user p {
+    margin: 0 0 5px;
+    color: #D4D4D8;
+    font-size: 13px;
+}
+
+.sidebar-user strong {
+    color: #FDE68A;
+    font-size: 15px;
+}
+
 .side-nav {
     display: flex;
     flex-direction: column;
@@ -28,7 +54,6 @@
     margin: 0;
 }
 
-/* Navigation links */
 .side-nav li a {
     display: block;
     padding: 13px 15px;
@@ -37,18 +62,126 @@
     font-size: 16px;
     font-weight: 500;
     border-radius: 7px;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Hover effect */
-.side-nav li a:hover {
-    background-color: #CA8A04;
-    color: #18181B;
-}
-
-/* Active navigation link */
+.side-nav li a:hover,
 .side-nav li a.active {
     background-color: #CA8A04;
     color: #18181B;
+}
+
+.side-nav li a.active {
     font-weight: bold;
+}
+
+.logout-button {
+    width: 100%;
+    margin-top: auto;
+    padding: 12px 15px;
+    border: 1px solid #CA8A04;
+    border-radius: 7px;
+    background: transparent;
+    color: #FDE68A;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.logout-button:hover {
+    background: #CA8A04;
+    color: #18181B;
+}
+
+/* Hidden on desktop */
+.mobile-topbar {
+    display: none;
+}
+
+.sidebar-overlay {
+    display: none;
+}
+
+/* Mobile navigation */
+@media (max-width: 768px) {
+    .mobile-topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #18181B;
+        color: #FFFBEB;
+        z-index: 1001;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .mobile-topbar h2 {
+        margin: 0;
+        color: #FDE68A;
+        font-size: 19px;
+    }
+
+    .mobile-menu-button {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 7px;
+        background: #CA8A04;
+        color: #18181B;
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    .Side {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(280px, 82vw);
+        min-height: 100vh;
+        height: 100dvh;
+        padding: 24px 18px;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        z-index: 1003;
+    }
+
+    .Side.sidebar-open {
+        transform: translateX(0);
+    }
+
+    .Side nav {
+        min-height: calc(100% - 48px);
+    }
+
+    .Side h2 {
+        margin-bottom: 25px;
+    }
+
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: none;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1002;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Side,
+    .side-nav li a,
+    .logout-button {
+        transition: none;
+    }
 }

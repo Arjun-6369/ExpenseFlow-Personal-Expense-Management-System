@@ -454,3 +454,77 @@
         align-items: flex-start;
     }
 }
+
+/* Additional mobile refinements */
+.reports-container {
+    width: 100%;
+    min-width: 0;
+}
+
+.reports-container > * {
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .reports-container {
+        padding: 16px;
+    }
+
+    .reports-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .reports-header h1 {
+        font-size: 23px;
+    }
+
+    .reports-month-filter {
+        width: 100%;
+    }
+
+    .reports-month-filter input {
+        width: 100%;
+        min-height: 42px;
+    }
+
+    .report-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .report-summary-card {
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .report-summary-card span {
+        font-size: 12px;
+    }
+
+    .report-summary-card strong {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-section {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .report-section h2 {
+        font-size: 18px;
+    }
+
+    .reports-container table {
+        min-width: 500px;
+    }
+}
+
+@media (max-width: 380px) {
+    .report-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

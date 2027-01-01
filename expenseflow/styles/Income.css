@@ -105,3 +105,47 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Additional mobile refinements */
+.income-container {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .income-container {
+        padding: 16px;
+    }
+
+    .income-management,
+    .total-income,
+    .income-list {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .income-container h1 {
+        font-size: 23px;
+    }
+
+    .income-management form {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .income-management input,
+    .income-management button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .total-income h3 {
+        font-size: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    .income-item {
+        overflow-wrap: anywhere;
+    }
+}

@@ -265,3 +265,76 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Additional mobile refinements */
+.expense-container {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .expense-container {
+        padding: 16px;
+    }
+
+    .expense-container > h2 {
+        font-size: 23px;
+    }
+
+    .expense-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .expense-summary > div {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .expense-summary h3 {
+        font-size: 13px;
+    }
+
+    .expense-summary p {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+    }
+
+    .expense-category-summary,
+    .expense-container form {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .expense-container form {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-container form input,
+    .expense-container form select,
+    .expense-container form button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .expense-category-item {
+        padding: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .expense-container table {
+        min-width: 520px;
+    }
+
+    .expense-container .table-wrapper,
+    .expense-container .expense-list {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 380px) {
+    .expense-summary {
+        grid-template-columns: 1fr;
+    }
+}

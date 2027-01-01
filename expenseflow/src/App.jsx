@@ -21,110 +21,112 @@ function MainLayout({ user, onLogout }) {
     const [allocations, setAllocations] = useState([]);
     const [expenses, setExpenses] = useState([]);
     const [savings, setSavings] = useState([]);
-
-
     const [monthlyBudgets, setMonthlyBudgets] = useState([]);
     const [settlements, setSettlements] = useState([]);
 
     return (
         <div className="app-layout">
-
             <Sidebar user={user} onLogout={onLogout} />
 
-            <div className="app-content">
+            <main className="app-content">
+                <div className="page-content">
+                    <Routes>
+                        <Route
+                            path="/"
+                            element={
+                                <Dashboard
+                                    incomes={incomes}
+                                    expenses={expenses}
+                                    savings={savings}
+                                    allocations={allocations}
+                                    monthlyBudgets={monthlyBudgets}
+                                />
+                            }
+                        />
 
-                <Routes>
+                        <Route
+                            path="/income"
+                            element={
+                                <Income
+                                    incomes={incomes}
+                                    setIncomes={setIncomes}
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="/"
-                        element={
-                            <Dashboard
-                                incomes={incomes}
-                                expenses={expenses}
-                                savings={savings}
-                                allocations={allocations}
-                                monthlyBudgets={monthlyBudgets}
-                            />
-                        }
-                    />
+                        <Route
+                            path="/allocation"
+                            element={
+                                <Allocation
+                                    incomes={incomes}
+                                    allocations={allocations}
+                                    setAllocations={setAllocations}
+                                    monthlyBudgets={monthlyBudgets}
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="/income"
-                        element={
-                            <Income
-                                incomes={incomes}
-                                setIncomes={setIncomes}
-                            />
-                        }
-                    />
+                        <Route
+                            path="/expenses"
+                            element={
+                                <Expense
+                                    incomes={incomes}
+                                    allocations={allocations}
+                                    expenses={expenses}
+                                    setExpenses={setExpenses}
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="/allocation"
-                        element={
-                            <Allocation
-                                incomes={incomes}
-                                allocations={allocations}
-                                setAllocations={setAllocations}
-                                monthlyBudgets={monthlyBudgets}
-                            />
-                        }
-                    />
+                        <Route
+                            path="/budgets"
+                            element={
+                                <Budgets
+                                    incomes={incomes}
+                                    monthlyBudgets={monthlyBudgets}
+                                    setMonthlyBudgets={setMonthlyBudgets}
+                                    allocations={allocations}
+                                    setAllocations={setAllocations}
+                                    expenses={expenses}
+                                    setSavings={setSavings}
+                                    settlements={settlements}
+                                    setSettlements={setSettlements}
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="/expenses"
-                        element={
-                            <Expense
-                                incomes={incomes}
-                                allocations={allocations}
-                                expenses={expenses}
-                                setExpenses={setExpenses}
-                            />
-                        }
-                    />
+                        <Route
+                            path="/savings"
+                            element={
+                                <Savings
+                                    savings={savings}
+                                    setSavings={setSavings}
+                                />
+                            }
+                        />
 
-                    <Route
-                        path="/budgets"
-                        element={
-                            <Budgets
-                                incomes={incomes}
-                                monthlyBudgets={monthlyBudgets}
-                                setMonthlyBudgets={setMonthlyBudgets}
-                                allocations={allocations}
-                                setAllocations={setAllocations}
-                                expenses={expenses}
-                                setSavings={setSavings}
-                                settlements={settlements}
-                                setSettlements={setSettlements}
-                            />
-                        }
-                    />
+                        <Route
+                            path="/reports"
+                            element={<Reports />}
+                        />
 
-                    <Route
-                        path="/savings"
-                        element={
-                            <Savings
-                                savings={savings}
-                                setSavings={setSavings}
-                            />
-                        }
-                    />
+                        <Route
+                            path="*"
+                            element={<Navigate to="/" replace />}
+                        />
+                    </Routes>
+                </div>
 
-                    <Route
-                        path="/reports"
-                        element={<Reports />}
-                    />
-
-                    <Route path="*" element={<Navigate to="/" replace />} />
-
-                </Routes>
-
-            </div>
+                <footer className="app-footer">
+                    <span>ExpenseFlow – Personal Expense Management System</span>
+                    <strong>Developed by Arjun</strong>
+                </footer>
+            </main>
         </div>
     );
 }
 
 function AppRoutes() {
-
     const [token, setToken] = useState(
         () => localStorage.getItem("token")
     );
@@ -155,7 +157,6 @@ function AppRoutes() {
 
     return (
         <Routes>
-
             <Route
                 path="/login"
                 element={
@@ -182,7 +183,6 @@ function AppRoutes() {
                         : <Navigate to="/login" replace />
                 }
             />
-
         </Routes>
     );
 }

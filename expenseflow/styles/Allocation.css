@@ -224,3 +224,72 @@
         gap: 12px;
     }
 }
+
+/* Additional mobile refinements */
+.allocation-container {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .allocation-container {
+        padding: 16px;
+    }
+
+    .allocation-header h1 {
+        font-size: 23px;
+    }
+
+    .allocation-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .allocation-card {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .allocation-card h3 {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .allocation-card p {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+    }
+
+    .allocation-form,
+    .allocation-list {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .allocation-form form {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .allocation-form input,
+    .allocation-form select,
+    .allocation-form button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .allocation-list {
+        overflow-x: auto;
+    }
+
+    .allocation-list table {
+        min-width: 520px;
+    }
+}
+
+@media (max-width: 380px) {
+    .allocation-summary {
+        grid-template-columns: 1fr;
+    }
+}
